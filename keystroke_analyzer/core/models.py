@@ -90,7 +90,9 @@ class KeyInput:
 
     Segment assignment and derived classification are added by ``Session``.
     ``device_id`` is an opaque, session-local anonymous identifier.  Scan code
-    and extended flag are preserved, but state isolation uses (device, key).
+    and extended flags are preserved, but state isolation uses (device, key).
+    ``e0``/``e1`` are optional exact prefix flags; ``extended`` is retained for
+    compatibility and is the combined E0-or-E1 marker in adapter events.
     """
 
     seq: int
@@ -100,6 +102,10 @@ class KeyInput:
     extended: bool
     key: str
     action: Action
+    # Platform adapters can retain the exact Windows Raw Input prefix bits.
+    # ``extended`` remains the combined compatibility flag (E0 or E1).
+    e0: bool = False
+    e1: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,6 +121,8 @@ class CoreEvent:
     key: str
     action: Action
     classification: EventClass
+    e0: bool = False
+    e1: bool = False
 
 
 @dataclass(frozen=True, slots=True)

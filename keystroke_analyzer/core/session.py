@@ -595,6 +595,8 @@ class Session:
                 extended=event.extended,
                 key=event.key,
                 action=event.action,
+                e0=event.e0,
+                e1=event.e1,
             )
         raise InvalidInputError("replay events must be KeyInput or CoreEvent")
 
@@ -710,6 +712,8 @@ class Session:
             key=event.key,
             action=event.action,
             classification=classification,
+            e0=event.e0,
+            e1=event.e1,
         )
         self._events.append(event_record)
         self._update_trackers_for_event(event, classification)
@@ -913,6 +917,8 @@ class Session:
             raise InvalidInputError("scan_code must be in 0..0xFFFF")
         if not isinstance(event.extended, bool):
             raise InvalidInputError("extended must be a bool")
+        if not isinstance(event.e0, bool) or not isinstance(event.e1, bool):
+            raise InvalidInputError("e0 and e1 must be bools")
         if not isinstance(event.key, str) or not event.key:
             raise InvalidInputError("key must be a non-empty string")
         if not isinstance(event.action, Action):

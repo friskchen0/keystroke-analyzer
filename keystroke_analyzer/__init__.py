@@ -1,7 +1,8 @@
-"""Keystroke Analyzer package.
+"""Keystroke Analyzer: local keyboard-input timing observation.
 
-P0 contains only the platform-independent offline core.  Windows Raw Input,
-storage, UI, and packaging are intentionally not implemented yet.
+The package contains the platform-independent P0 core and the P1 Windows Raw
+Input adapter plus minimal diagnostic UI.  Windows capture behavior requires
+Windows verification; the Linux suite covers offline parsing and logic only.
 """
 
 from __future__ import annotations

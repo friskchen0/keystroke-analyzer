@@ -1,0 +1,44 @@
+$ python3 --version
+Python 3.14.4
+$ git --version
+git version 2.53.0
+$ python3 - <<'PY'
+import platform
+import sys
+import time
+import ctypes
+import tkinter
+import keystroke_analyzer
+import keystroke_analyzer.platform.windows.keymap
+import keystroke_analyzer.platform.windows.raw_input
+import keystroke_analyzer.platform.windows.pipeline
+import keystroke_analyzer.ui.diagnostic
+
+print("python:", sys.version)
+print("platform:", platform.platform())
+print("machine:", platform.machine())
+print("tkinter_import: ok, TkVersion=" + str(tkinter.TkVersion))
+print("ctypes_windll_present:", hasattr(ctypes, "windll"))
+print("ctypes_WinDLL_present:", hasattr(ctypes, "WinDLL"))
+print("perf_counter_ns_available:", hasattr(time, "perf_counter_ns"))
+print("perf_counter_clock:", time.get_clock_info("perf_counter"))
+print("user32_or_wtsapi32_loaded:", any(
+    "user32" in name.lower() or "wtsapi32" in name.lower()
+    for name in sys.modules
+))
+print("windows_raw_input_registration_run: no")
+print("windows_tkinter_window_run: no")
+print("windows_11_10_results: unrun")
+PY
+python: 3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]
+platform: Linux-7.0.0-48-generic-x86_64-with-glibc2.43
+machine: x86_64
+tkinter_import: ok, TkVersion=8.6
+ctypes_windll_present: False
+ctypes_WinDLL_present: False
+perf_counter_ns_available: True
+perf_counter_clock: namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)
+user32_or_wtsapi32_loaded: False
+windows_raw_input_registration_run: no
+windows_tkinter_window_run: no
+windows_11_10_results: unrun
