@@ -1,0 +1,14 @@
+$ python3 --version
+Python 3.14.4
+$ git --version
+git version 2.53.0
+$ python3 - <<'PY'
+python: 3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]
+platform: Linux x86_64
+tkinter_import: ok, TkVersion=8.6
+unittest_import: ok
+pytest_spec: None
+pyinstaller_spec: None
+ctypes_windll_present: False
+perf_counter_ns_available: True
+perf_counter_clock: namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)

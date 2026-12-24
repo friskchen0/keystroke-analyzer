@@ -1,0 +1,28 @@
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Test and lint caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build artifacts (PyInstaller will be configured in a later phase)
+build/
+dist/
+*.egg-info/
+
+# Local scratch space and runtime sessions
+work/
+sessions/
+
+# Editor/OS noise
+.DS_Store
+.idea/
+.vscode/
