@@ -10,12 +10,13 @@
 
 P0 **不包含**真实采集、GUI、存储、打包或 Windows 实测。
 
-## P1：Windows Raw Input
+## P1：Windows Raw Input（代码已实现；Windows 实机 unrun）
 
-- ctypes 接入 keyboard Raw Input + `RIDEV_INPUTSINK`，单独消息线程和明确的暂停/恢复/结束确认时点。
-- 在接收点附近使用 `time.perf_counter_ns`，保存时钟实现、分辨率、扫描码/扩展标志、设备移除和异常包信息。
-- 继续在最早位置过滤未选定键；有界队列与数据缺口显式标记。
-- 最小诊断入口；Windows 结果需单独记录。
+- [x] ctypes 接入 keyboard Raw Input + `RIDEV_INPUTSINK | RIDEV_DEVNOTIFY`，隐藏顶层窗口、独立消息线程、有界队列、明确的开始/暂停/恢复/结束确认时点。
+- [x] 在 `WM_INPUT` 入口使用 `time.perf_counter_ns`，保留扫描码、`extended`、独立 `e0`/`e1`、匿名设备 ID、序号、设备移除和 overrun 错误。
+- [x] 最早位置过滤未选定键；E0/E1 身份表；默认 WASD 白名单；锁屏/休眠自动暂停；最小四命令诊断入口；Linux 离线单元测试。
+- [ ] Windows 11/10 实机：注册、后台接收、真实时钟、锁屏/休眠、设备拔插、tkinter 窗口和异常显示。
+- P1 不写盘；时钟实现/分辨率等会话元数据随存储层在 P2 接入并验证。
 
 ## P2：本地存储与导出
 
