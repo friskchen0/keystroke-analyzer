@@ -8,9 +8,9 @@
 | 项目 | 当前状态 |
 |---|---|
 | 项目阶段 | P0 公开基线保留在 `main`；P1 代码在功能分支；Windows 实机尚未验收 |
-| P1 任务 | Windows Raw Input 采集与最小诊断界面：源码和 Linux 离线测试已完成，Windows 步骤待实机执行 |
+| P1 任务 | Windows Raw Input 采集与最小诊断界面：**P1 源码已实现，审查修正已完成；Windows 实机验收待进行。** |
 | 工作流任务 | 建立 `AGENTS.md`、README 协作入口和本状态文件；文档 PR 待审查/合并 |
-| 最新已验证代码 | `3d2690db7742135f96bcc7a222caf91b61a10eb6`（`feat/p1-windows-input`） |
+| 最新已验证代码 | `d6000b98219588a3815ee1fa9ecb1a310157aa98`（`feat/p1-windows-input`） |
 | 最终提交口径 | 以各 PR 的最新 HEAD 为准；本文件不写入“自身最终提交哈希” |
 
 关联条目：
@@ -25,7 +25,7 @@
 | 分支 | 当前内容 | 是否已推送 | 合并状态 |
 |---|---|---|---|
 | `main` | P0 公开基线 `b0b08b95ce07771ca4676afbc64ba319125a3b5a` | 是 | 不变 |
-| `feat/p1-windows-input` | P1 提交 `3d2690d…`、测试和阶段报告 | 是 | Draft PR #2，未合并 |
+| `feat/p1-windows-input` | P1 提交 `d6000b9…`、审查修正、测试和阶段报告 | 是 | Draft PR #2，未合并 |
 | `docs/github-workflow` | 本文件、`AGENTS.md`、README 协作入口 | 是 | 文档 PR 待审查/合并 |
 
 `main` **不包含 P1**。流程文档合并前，`main` 也还没有 `AGENTS.md`/`docs/STATUS.md` 的已合并版本。Windows 接手不能默认使用 `main`。
@@ -34,8 +34,8 @@
 
 - P1 Raw Input 适配、白名单过滤、E0/E1 身份表、队列/单消费者线程、暂停确认、设备移除、锁屏/休眠自动暂停、错误处理、P0 集成和最小诊断界面已提交到 `feat/p1-windows-input`。
 - P1 Issue #1、分支推送和 Draft PR #2 已建立。
-- Linux 离线验证：CPython 3.14.4，**82 项测试通过**（P0 原有 38 项 + P1 新增 44 项）。
-- 测试依据提交：`3d2690db7742135f96bcc7a222caf91b61a10eb6`。最终代码以 P1 PR 最新 HEAD 为准。
+- Linux 离线验证：CPython 3.14.4，**89 项测试通过**（P0 原有 38 项 + P1 新增 51 项）。
+- 测试依据提交：`d6000b98219588a3815ee1fa9ecb1a310157aa98`。最终代码以 P1 PR 最新 HEAD 为准。
 - 测试命令：
 
   ```bash
@@ -48,6 +48,7 @@
   - `reports/logs/P1-environment.txt`
   - `reports/logs/P0-unittest.log`
 - P0 原有测试保留；P1 的 README 产品定位、P1 报告、Windows 11 接手步骤和手动清单在该分支。
+- 审查修正已完成：`WM_INPUT` 的 `RIM_INPUT` 路径按微软要求恰好清理一次（正常/过滤/异常；`RIM_INPUTSINK` 不清理、清理失败不重试）；`SessionProcessor.event_count` 使用 O(1) 计数；非 Windows 启动拒绝测试在 `win32` 上 skip，真实 Windows 验收仍为手工清单。
 - 流程文档分支已写入 `AGENTS.md`、`docs/STATUS.md` 和 README 协作入口。
 
 ## 未完成与阻塞
@@ -63,7 +64,7 @@
 
 | 平台/检查 | 结果 | 证据 |
 |---|---|---|
-| Linux x86_64，CPython 3.14.4，P1 离线测试 | passed：82/82 | `feat/p1-windows-input` 的测试日志 |
+| Linux x86_64，CPython 3.14.4，P1 离线测试 | passed：89/89 | `feat/p1-windows-input` 的测试日志 |
 | P0 既有测试 | passed：38/38，未删改 | `reports/logs/P0-unittest.log` |
 | Windows 11/10 源码运行与真实输入采集 | unrun | 无 Windows 结果 |
 | Windows Raw Input、WTS、电源、设备拔插 | unrun | 无 Windows 结果 |
@@ -77,7 +78,7 @@ Linux 测试使用合成的 `RAWINPUT` 字节、离线消息分派和确定性�
 
 | 负责人 | 动作 |
 |---|---|
-| DeepSeek | 创建流程文档 PR 并更新本文件中的 PR 编号；处理审查意见时继续使用同一分支/PR；文档合并后按需 rebase P1 分支 |
+| DeepSeek | 已推送 P1 审查修正，继续使用 `feat/p1-windows-input` / Draft PR #2；处理审查意见时继续同一分支/PR；文档合并后按需 rebase P1 分支 |
 | Codex | 审查 P1 Draft PR #2 的代码/测试证据/范围；审查流程文档 PR 的规则、README 入口和 STATUS 可接手性 |
 | 用户 | 决定流程文档 PR 是否合并；安排 Windows 11 实机验证；确认 P1 结果后决定 P1 是否合并/发布 |
 | Windows 接手者 | 按下方步骤测试 P1，把 edition/build、Python、键盘、时间和 P1-01 至 P1-11 结果提供给用户/实现方 |

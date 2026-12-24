@@ -4,7 +4,7 @@
 
 面向 Windows 10/11 的本地键盘输入观察工具。目标是用系统可见的键盘事件做客观统计；不评价操作水平，不把输入事件等同于物理动作，也不根据输入事件断言游戏角色是否完成急停。
 
-**当前 `main` 状态：仅有 P0 离线核心。** P1 Windows Raw Input 与最小诊断界面已在 `feat/p1-windows-input` 分支实现（Draft PR [#2](https://github.com/friskchen0/keystroke-analyzer/pull/2)），Windows 实机尚未验证，尚未合并；详见 [`docs/STATUS.md`](docs/STATUS.md)。本地存储、JSON/CSV 导出、Python 打包和可用的录制 EXE 仍未实现。Windows 10/11 与 ATK RS6 的实机验证尚未执行。
+**当前 `main` 状态：仅有 P0 离线核心。** P1 源码已实现，审查修正已完成；Windows 实机验收待进行。P1 在 `feat/p1-windows-input` 分支（Draft PR [#2](https://github.com/friskchen0/keystroke-analyzer/pull/2)），尚未合并；详见 [`docs/STATUS.md`](docs/STATUS.md)。本地存储、JSON/CSV 导出、Python 打包和可用的录制 EXE 仍未实现。Windows 10/11 与 ATK RS6 的实机验证尚未执行。
 
 ## 当前能力
 
@@ -15,7 +15,7 @@
 - 控制边界以独立 `ControlRecord` 保留，并可通过 `Session.replay` 重建会话；边界不会被伪装成键盘释放事件。
 - 核心仅使用 Python 标准库，无第三方运行时依赖。
 
-当前 Linux 验证结果：CPython 3.14.4 下 38 项 `unittest` 全部通过，测试完全离线，不向 OS 注入输入。完整日志见 [`reports/logs/P0-unittest.log`](reports/logs/P0-unittest.log)。
+当前 `main` 的 P0 Linux 验证结果：CPython 3.14.4 下 38 项 `unittest` 全部通过，测试完全离线，不向 OS 注入输入。完整日志见 [`reports/logs/P0-unittest.log`](reports/logs/P0-unittest.log)。P1 分支的 89 项离线测试与 Windows unrun 状态见 [`docs/STATUS.md`](docs/STATUS.md)。
 
 ## 运行测试
 
