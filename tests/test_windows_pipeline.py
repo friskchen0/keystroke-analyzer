@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 import unittest
+from unittest.mock import PropertyMock, patch
 
 from keystroke_analyzer.core import (
     Action,
@@ -53,6 +54,38 @@ def captured(
 
 
 class SessionProcessorTests(unittest.TestCase):
+    def test_event_count_tracks_pause_resume_end_and_new_session(self):
+        processor = SessionProcessor(("A",))
+        self.assertEqual(processor.event_count, 0)
+        self.assertTrue(processor.start(BASE))
+        self.assertEqual(processor.event_count, 0)
+        self.assertTrue(processor.ingest(captured(1, 10)))
+        self.assertEqual(processor.event_count, 1)
+        self.assertTrue(processor.pause(BASE + ms(20), "user"))
+        self.assertEqual(processor.event_count, 1)
+        self.assertFalse(processor.ingest(captured(2, 30)))
+        self.assertEqual(processor.event_count, 1)
+        self.assertTrue(processor.resume(BASE + ms(40)))
+        self.assertEqual(processor.event_count, 1)
+        self.assertFalse(processor.ingest(captured(3, 35)))
+        self.assertEqual(processor.event_count, 1)
+        self.assertTrue(processor.ingest(captured(4, 50)))
+        self.assertEqual(processor.event_count, 2)
+        self.assertTrue(processor.end(BASE + ms(60)))
+        self.assertEqual(processor.event_count, 2)
+        self.assertTrue(processor.start(BASE + ms(100)))
+        self.assertEqual(processor.event_count, 0)
+
+    def test_event_count_does_not_copy_session_history(self):
+        processor = SessionProcessor(("A",))
+        processor.start(BASE)
+        with patch.object(Session, "events", new_callable=PropertyMock) as events_property:
+            events_property.side_effect = AssertionError(
+                "event_count must not copy or scan Session.events"
+            )
+            self.assertTrue(processor.ingest(captured(1, 10)))
+            self.assertEqual(processor.event_count, 1)
+
     def test_relative_time_repeat_classification_and_replay(self):
         processor = SessionProcessor(("W", "A", "S", "D"))
         self.assertTrue(processor.start(BASE, utc_label="fixed-start"))

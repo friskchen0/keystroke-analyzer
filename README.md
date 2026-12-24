@@ -4,7 +4,7 @@ Keystroke Analyzer 是面向 FPS 玩家、尤其 VALORANT 玩家的本地键盘�
 
 它只报告系统可见的键盘事件及由这些事件计算出的时序事实：**不评价玩家操作水平，不把输入事件等同于物理按键动作，不推断游戏角色是否完成急停，也不推断游戏是否消费了输入。** 项目与 Riot Games、VALORANT 没有关联，也未获其认可或授权；名称仅用于说明目标用户和观察场景。当前使用临时名称 Keystroke Analyzer。目标平台为 Windows 10/11；当前源码运行与验证计划以 Windows 11 为主，Windows 10 尚未验证。
 
-**当前状态：P1 代码已实现，Windows 实机行为尚未运行（unrun）。** P0 离线核心、P1 Windows Raw Input 适配和最小诊断界面已在仓库中。Windows 11 上的 Raw Input 注册、后台接收、真实键盘、锁屏/休眠、设备拔插、tkinter 窗口与实际时钟行为均未实机验证；Linux 上验证的只是离线逻辑。本地存储、历史、JSON/CSV 导出、PyInstaller/EXE 和性能数据尚未实现。
+**当前状态：P1 源码已实现，审查修正已完成；Windows 实机验收待进行。** P0 离线核心、P1 Windows Raw Input 适配和最小诊断界面已在仓库中。Windows 11 上的 Raw Input 注册、后台接收、真实键盘、锁屏/休眠、设备拔插、tkinter 窗口与实际时钟行为均未实机验证（unrun）；Linux 上验证的只是离线逻辑。本地存储、历史、JSON/CSV 导出、PyInstaller/EXE 和性能数据尚未实现。
 
 ## 当前能力
 
@@ -28,13 +28,14 @@ Keystroke Analyzer 是面向 FPS 玩家、尤其 VALORANT 玩家的本地键盘�
 - 最小诊断界面只有“开始、暂停、恢复、结束”四个命令，加状态/错误显示和一段只读的单次会话摘要。没有历史、导出、白名单文本输入或聊天/密码语境识别。
 - 真实事件由 `SessionProcessor` 送入既有 P0 `Session`，复用重复 make、截断、设备移除和可重放控制边界。P1 不保存磁盘数据；关闭窗口会停止采集线程并结束当前内存会话。
 - 所有 Windows API 对象延迟到 Windows 消息线程中加载；Linux 上导入模块不会加载 `user32`/`wtsapi32`。
+- 审查修正：`WM_INPUT` 的 `RIM_INPUT` 路径在正常、过滤和异常情况下都按微软要求调用 `DefWindowProc` 清理且恰好一次，`RIM_INPUTSINK` 不走该清理，清理失败不重试；`SessionProcessor.event_count` 使用常数时间计数；平台拒绝测试在 `win32` 上跳过，真实 Windows 验证仍是手工清单。
 
 **P1 不是 Windows 实机通过。** Raw Input 注册、WTS/电源广播、真实设备消息、tkinter 窗口和 Windows 时钟表现全部是 unrun；具体未运行项见 [P1 实现报告](reports/P1.md)。
 
 ## 验证状态
 
-- Linux 本地验证：CPython 3.14.4，**82 项 `unittest` 全部通过**（P0 原有 38 项 + P1 离线 44 项）。
-- P1 测试只使用离线合成的 `RAWINPUT` 字节、消息分派逻辑、确定性时钟和内存事件；**不调用 Windows API、不打开真实键盘、不注入 OS 输入**。
+- Linux 本地验证：CPython 3.14.4，**89 项 `unittest` 全部通过**（P0 原有 38 项 + P1 离线 51 项）。
+- P1 测试只使用离线合成的 `RAWINPUT` 字节、消息分派逻辑、确定性时钟和内存事件；**不调用 Windows API、不打开真实键盘、不注入 OS 输入**。平台拒绝用例在 `win32` 上 skip；测试套件不会启动真实 Raw Input。
 - 完整日志：[`reports/logs/P1-unittest.log`](reports/logs/P1-unittest.log)；环境记录：[`reports/logs/P1-environment.txt`](reports/logs/P1-environment.txt)。P0 原始日志保留在 [`reports/logs/P0-unittest.log`](reports/logs/P0-unittest.log)。
 - 当前没有 Windows 11/10 运行结果、ATK RS6 结果、实际锁屏/休眠/拔插证据、可用录制 EXE 或打包结果，也没有游戏/反作弊兼容性结论。
 

@@ -62,6 +62,8 @@ test_event_overflow_is_fatal_and_loses_no_control_ack (tests.test_windows_pipeli
 test_device_removal_and_auto_pause_are_boundaries (tests.test_windows_pipeline.SessionProcessorTests.test_device_removal_and_auto_pause_are_boundaries) ... ok
 test_e0_is_preserved_and_e1_payload_remains_in_the_core_model (tests.test_windows_pipeline.SessionProcessorTests.test_e0_is_preserved_and_e1_payload_remains_in_the_core_model) ... ok
 test_event_before_start_is_not_ingested (tests.test_windows_pipeline.SessionProcessorTests.test_event_before_start_is_not_ingested) ... ok
+test_event_count_does_not_copy_session_history (tests.test_windows_pipeline.SessionProcessorTests.test_event_count_does_not_copy_session_history) ... ok
+test_event_count_tracks_pause_resume_end_and_new_session (tests.test_windows_pipeline.SessionProcessorTests.test_event_count_tracks_pause_resume_end_and_new_session) ... ok
 test_new_session_after_end_is_independent (tests.test_windows_pipeline.SessionProcessorTests.test_new_session_after_end_is_independent) ... ok
 test_pause_ack_gate_blocks_paused_and_pre_resume_events (tests.test_windows_pipeline.SessionProcessorTests.test_pause_ack_gate_blocks_paused_and_pre_resume_events) ... ok
 test_relative_time_repeat_classification_and_replay (tests.test_windows_pipeline.SessionProcessorTests.test_relative_time_repeat_classification_and_replay) ... ok
@@ -80,10 +82,15 @@ test_unselected_and_e0_variants_do_not_reach_sequence_or_callback (tests.test_wi
 test_device_removal_drops_anonymous_id_without_reusing_it (tests.test_windows_rawinput.SourceMessageDispatchTests.test_device_removal_drops_anonymous_id_without_reusing_it) ... ok
 test_lock_suspend_pause_dispatch_and_unlock_resume_do_nothing (tests.test_windows_rawinput.SourceMessageDispatchTests.test_lock_suspend_pause_dispatch_and_unlock_resume_do_nothing) ... ok
 test_import_does_not_load_user32_or_instantiate_winapi (tests.test_windows_rawinput.WindowsSourceOfflineTests.test_import_does_not_load_user32_or_instantiate_winapi) ... ok
-test_source_refuses_to_start_on_linux (tests.test_windows_rawinput.WindowsSourceOfflineTests.test_source_refuses_to_start_on_linux) ... ok
+test_source_refuses_to_start_off_windows (tests.test_windows_rawinput.WindowsSourceOfflineTests.test_source_refuses_to_start_off_windows) ... ok
+test_cleanup_failure_is_not_retried (tests.test_windows_rawinput.WmInputCleanupTests.test_cleanup_failure_is_not_retried) ... ok
+test_rim_input_exception_path_cleans_up_once (tests.test_windows_rawinput.WmInputCleanupTests.test_rim_input_exception_path_cleans_up_once) ... ok
+test_rim_input_filtered_path_still_cleans_up_once (tests.test_windows_rawinput.WmInputCleanupTests.test_rim_input_filtered_path_still_cleans_up_once) ... ok
+test_rim_input_normal_path_cleans_up_once_after_processing (tests.test_windows_rawinput.WmInputCleanupTests.test_rim_input_normal_path_cleans_up_once_after_processing) ... ok
+test_rim_inputsink_does_not_use_rim_input_cleanup (tests.test_windows_rawinput.WmInputCleanupTests.test_rim_inputsink_does_not_use_rim_input_cleanup) ... ok
 
 ----------------------------------------------------------------------
-Ran 82 tests in 0.133s
+Ran 89 tests in 0.142s
 
 OK
 

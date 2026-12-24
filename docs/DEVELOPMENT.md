@@ -2,7 +2,7 @@
 
 ## 当前范围与状态
 
-仓库包含 P0 离线核心，以及 P1 的 Windows Raw Input 适配、处理线程和最小诊断界面。**P1 在 Windows 上的实际行为全部未运行（unrun）**：Raw Input 注册、隐藏窗口、WTS 锁屏/电源休眠消息、真实设备移除、真实键盘时间戳、tkinter 窗口和 Windows 线程退出都没有实机结果。Linux 上只验证了离线解析、身份表、确定性队列/线程和 UI 状态函数。本地存储、历史、JSON/CSV 导出、PyInstaller 和 EXE 仍未实现。
+仓库包含 P0 离线核心，以及 P1 的 Windows Raw Input 适配、处理线程和最小诊断界面。**P1 源码已实现，审查修正已完成；Windows 实机验收待进行。** P1 在 Windows 上的实际行为全部未运行（unrun）：Raw Input 注册、隐藏窗口、WTS 锁屏/电源休眠消息、真实设备移除、真实键盘时间戳、tkinter 窗口和 Windows 线程退出都没有实机结果。Linux 上只验证了离线解析、身份表、确定性队列/线程和 UI 状态函数。本地存储、历史、JSON/CSV 导出、PyInstaller 和 EXE 仍未实现。
 
 - 运行环境（本地验证）：Linux x86_64，CPython 3.14.4，`unittest` 标准库。
 - 代码使用 `enum.StrEnum` 等 Python 3.11+ 特性，但当前只在 CPython 3.14.4 上运行过测试；未对其他 Python 版本、Windows Python 或 Tk 版本作兼容声明。Windows 运行时版本仍需实机验证后固定。
@@ -18,7 +18,7 @@
 python3 -m unittest discover -s tests -t . -v
 ```
 
-最近一次完整日志：`reports/logs/P1-unittest.log`（82 项：P0 原有 38 项 + P1 44 项离线测试）；环境检查日志：`reports/logs/P1-environment.txt`。P0 原始日志保留在 `reports/logs/P0-unittest.log`。测试完全离线，使用内存中的确定性事件、合成的 `RAWINPUT` 字节、消息分派逻辑和整数纳秒时间戳；不调用 Windows API、不发送 SendInput、不打开真实设备、不注入 OS 输入。
+最近一次完整日志：`reports/logs/P1-unittest.log`（89 项：P0 原有 38 项 + P1 51 项离线测试）；环境检查日志：`reports/logs/P1-environment.txt`。P0 原始日志保留在 `reports/logs/P0-unittest.log`。测试完全离线，使用内存中的确定性事件、合成的 `RAWINPUT` 字节、消息分派逻辑和整数纳秒时间戳；不调用 Windows API、不发送 SendInput、不打开真实设备、不注入 OS 输入。
 
 可选的字节码编译检查（会生成被 `.gitignore` 忽略的 `__pycache__`）：
 
@@ -140,6 +140,7 @@ replayed = Session.replay(
 
 - Win32 键盘类注册使用 TLC usage page `0x01` / usage `0x06`，窗口消息目标为隐藏的顶层窗口。标志为 `RIDEV_INPUTSINK | RIDEV_DEVNOTIFY`；不使用 `RIDEV_NOLEGACY`，不拦截或改变其他应用的输入。窗口消息线程独立于 Tk 主线程。
 - `WM_INPUT` 入口附近调用 `time.perf_counter_ns()` 取样；源事件携带绝对刻度和递增序号。处理器用控制命令的绝对时间戳为会话起点，转换为 P0 的整数相对纳秒 `t_rel_ns`。不把相同刻度推断为物理同时，也不推断游戏内响应。
+- `WM_INPUT` 的 `RIM_INPUT` 路径在正常、过滤、异常处理结束后恰好调用一次 `DefWindowProcW` 清理；`RIM_INPUTSINK` 不走该清理；清理失败不重试。该行为用离线 fake 对象测试，真实 Windows 调用仍属手工验收。
 - `keymap.py` 以 `(scan_code, e0, e1)` 三者查表。E0 的左右 Ctrl/Alt、主 Enter/Numpad Enter、方向/导航键与非扩展同扫描码键不能共用状态。E1 Pause 序列以及 Print Screen、Num Lock、Scroll Lock 等特殊/歧义键没有 P1 键表条目，直接丢弃；这不是 P0 的扫描码限制，而是适配层明确的支持边界。
 - 支持的名字包括 A–Z、数字行、`ESC`、`TAB`、`BACKSPACE`、`SPACE`、`CAPSLOCK`、`ENTER`、`NUMPADENTER`、左右 Ctrl/Shift/Alt、方向键、`HOME`/`END`/`PAGEUP`/`PAGEDOWN`/`INSERT`/`DELETE` 和 F1–F12。未列入的名字在启动时拒绝。
 - 白名单过滤发生在设备 ID 分配、序号推进和入队之前；未选定键不转换为文本、不写入日志、不进入 P0。Raw Input 注册的是键盘类，Windows 仍会把类别下的消息送到进程；这里承诺的是应用不保留、不导出、不解析为文本。
@@ -151,6 +152,7 @@ replayed = Session.replay(
 - 消息线程只做时间戳、白名单、身份/设备映射和入队；一个单消费者处理器线程独占 `Session`，处理器不直接访问 Tk。UI 用 `after` 轮询快照，不能代替采集或排序。
 - 输入事件和控制命令共用一个有界 FIFO（默认容量 4096 事件 / 64 控制；可注入更小容量测试）。控制时间戳在队列锁内取样。输入/控制队列溢出都是可见错误，不做静默丢弃。
 - 每个 UI 命令带确认令牌：开始、暂停、恢复、结束在处理器实际应用前保持 pending，按钮禁用。**暂停确认之后，排队在暂停边界之后的键盘事件被丢弃，不再进入 `Session`。** 开始/恢复边界还记录可接收门槛，捕获时刻早于边界的事件即使因线程调度晚入队也会被丢弃，避免与 P0 单调时间冲突。
+- `SessionProcessor.event_count` 使用保留事件计数器（O(1)），不在输入热路径复制 `Session.events`；开始/新会话清零，暂停/恢复/结束保持，未保留事件不计数。
 - 暂停/恢复/结束/设备移除都由 P0 状态机建立截断边界，不伪造 break。`Session.control_records` 保留这些边界，`Session.replay` 可在离线测试中重建并比较事件、控制和报告。
 - 锁屏来自 `WM_WTSSESSION_CHANGE` 的 `WTS_SESSION_LOCK`，休眠来自 `WM_POWERBROADCAST` 的 `PBT_APMSUSPEND`；解锁和唤醒不产生恢复命令。用户仍需显式点击“恢复”。源线程异常或意外退出通过错误回调上报。
 - 采集启动（Raw Input/WTS 注册）失败、源线程异常、处理线程异常、队列溢出都转为 UI 错误状态，禁用继续记录，不显示“记录中”。P1 没有磁盘存储，所以关闭窗口停止线程并结束内存会话，不声称保存成功。
@@ -166,7 +168,7 @@ replayed = Session.replay(
 - `tests/support.py` 的 `SessionScript` 只用于测试，自动递增 `seq`，不接触 OS。
 - 测试全部检查具体计数值、均值/中位数/最大值、Δ 符号、重叠、边界标记和错误类型，不只验证“没抛异常”。
 - 固定 ms 样例先送入基线 up 事件，再整体加正偏移；断言的是时长、Δ、重叠与计数，而不是被偏移后的绝对时间。
-- 新测试必须继续使用离线事件、合成 Raw Input 字节/消息分派和确定性时钟值；P1 的 Windows API 加载与注册路径不能靠 mock 计作 Windows 通过。不要添加 SendInput、真实键盘、GUI/窗口创建或网络调用。
+- 新测试必须继续使用离线事件、合成 Raw Input 字节/消息分派和确定性时钟值；P1 的 Windows API 加载与注册路径不能靠 mock 计作 Windows 通过。平台拒绝用例在 `win32` 上 skip；不要添加会在 Windows 普通单元测试中启动真实 Raw Input 的用例。不要添加 SendInput、真实键盘、GUI/窗口创建或网络调用。
 
 ## 尚未实现或实机验证
 

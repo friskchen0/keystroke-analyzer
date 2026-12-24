@@ -57,6 +57,11 @@ RIDEV_INPUTSINK = 0x00000100
 RIDEV_DEVNOTIFY = 0x00002000
 NOTIFY_FOR_THIS_SESSION = 0
 
+# GET_RAWINPUT_CODE_WPARAM(wParam) returns the low byte.
+RAWINPUT_CODE_MASK = 0xFF
+RIM_INPUT = 0
+RIM_INPUTSINK = 1
+
 
 class CaptureError(RuntimeError):
     """The Windows capture source could not start or stop cleanly."""
@@ -372,7 +377,7 @@ class WindowsRawInputSource:
 
             def window_proc(hwnd_value, message, wparam, lparam):
                 try:
-                    return self._window_message(
+                    return self._dispatch_window_message(
                         user32,
                         hwnd_value,
                         int(message),
@@ -384,12 +389,10 @@ class WindowsRawInputSource:
                         "Windows 消息处理异常："
                         f"{type(exc).__name__}: {exc}"
                     )
-                    return user32.DefWindowProcW(
-                        c_void_p(hwnd_value),
-                        int(message),
-                        wparam,
-                        lparam,
-                    )
+                    # _dispatch_window_message owns the normal and exceptional
+                    # DefWindowProc fallback.  Returning here avoids a second
+                    # WM_INPUT cleanup call when a fallback/cleanup itself fails.
+                    return 0
 
             wndproc_cb = wndproc_type(window_proc)
             with self._lock:
@@ -574,6 +577,37 @@ class WindowsRawInputSource:
             # turn raw messages into text or WM_CHAR.
             user32.DispatchMessageW(byref(message))
 
+    def _dispatch_window_message(
+        self,
+        user32,
+        hwnd: int,
+        message: int,
+        wparam: int,
+        lparam: int,
+    ) -> int:
+        """Call WindowProc logic with the correct single fallback path.
+
+        WM_INPUT has its own cleanup contract: only RIM_INPUT requires a
+        DefWindowProc call after processing, and it must happen exactly once
+        even on exception.  Other messages fall back to DefWindowProc on an
+        unexpected exception here.
+        """
+
+        try:
+            return self._window_message(user32, hwnd, message, wparam, lparam)
+        except Exception as exc:
+            self._fail(
+                "Windows 消息处理异常："
+                f"{type(exc).__name__}: {exc}"
+            )
+            if message == WM_INPUT:
+                # _handle_wm_input's finally already attempted cleanup.  Never
+                # retry DefWindowProc after a cleanup failure (double-cleanup).
+                return 0
+            return user32.DefWindowProcW(
+                c_void_p(hwnd), message, wparam, lparam
+            )
+
     def _window_message(
         self,
         user32,
@@ -583,9 +617,7 @@ class WindowsRawInputSource:
         lparam: int,
     ) -> int:
         if message == WM_INPUT:
-            captured_ns = int(self._clock())
-            self._handle_raw_input(user32, lparam, captured_ns)
-            return 0
+            return self._handle_wm_input(user32, hwnd, wparam, lparam)
         if message == WM_INPUT_DEVICE_CHANGE:
             if wparam == GIDC_REMOVAL:
                 device_id = self._devices.remove(lparam)
@@ -611,6 +643,39 @@ class WindowsRawInputSource:
         return user32.DefWindowProcW(
             c_void_p(hwnd), message, wparam, lparam
         )
+
+    def _handle_wm_input(
+        self,
+        user32,
+        hwnd: int,
+        wparam: int,
+        lparam: int,
+    ) -> int:
+        """Process WM_INPUT and perform RIM_INPUT cleanup exactly once.
+
+        Microsoft requires DefWindowProcW for RIM_INPUT (foreground) after the
+        application processes WM_INPUT so the system can perform cleanup.
+        RIM_INPUTSINK (background) does not have that requirement.  The
+        finally block runs for selected keys, filtered packets and processing
+        errors; a cleanup failure is reported by _dispatch_window_message and
+        is never retried.
+        """
+
+        cleanup_required = (wparam & RAWINPUT_CODE_MASK) == RIM_INPUT
+        try:
+            captured_ns = int(self._clock())
+            self._handle_raw_input(user32, lparam, captured_ns)
+        except Exception as exc:
+            self._fail(
+                "Windows 消息处理异常："
+                f"{type(exc).__name__}: {exc}"
+            )
+        finally:
+            if cleanup_required:
+                user32.DefWindowProcW(
+                    c_void_p(hwnd), WM_INPUT, wparam, lparam
+                )
+        return 0
 
     def _handle_raw_input(self, user32, lparam: int, captured_ns: int) -> None:
         try:

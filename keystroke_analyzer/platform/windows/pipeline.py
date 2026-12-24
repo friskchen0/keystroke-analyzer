@@ -207,6 +207,7 @@ class SessionProcessor:
         self._session_start_ns: int | None = None
         self._accept_from_ns: int | None = None
         self._pause_reason: str | None = None
+        self._event_count = 0
 
     @property
     def selected_keys(self) -> tuple[str, ...]:
@@ -222,7 +223,8 @@ class SessionProcessor:
 
     @property
     def event_count(self) -> int:
-        return len(self._session.events) if self._session is not None else 0
+        # O(1): never copy/scan Session.events from the capture hot path.
+        return self._event_count
 
     def start(self, timestamp_ns: int, *, utc_label: str | None = None) -> bool:
         if self._phase not in (CapturePhase.STOPPED, CapturePhase.ENDED):
@@ -233,6 +235,7 @@ class SessionProcessor:
         self._session_start_ns = timestamp_ns
         self._accept_from_ns = timestamp_ns
         self._pause_reason = None
+        self._event_count = 0
         self._phase = CapturePhase.RECORDING
         return True
 
@@ -261,7 +264,10 @@ class SessionProcessor:
                 e1=event.e1,
             )
         )
-        return retained is not None
+        if retained is None:
+            return False
+        self._event_count += 1
+        return True
 
     def pause(self, timestamp_ns: int, reason: str) -> bool:
         if self._phase != CapturePhase.RECORDING or self._session is None:
