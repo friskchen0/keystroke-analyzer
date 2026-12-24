@@ -18,7 +18,7 @@
 - P1 Issue：[#1](https://github.com/friskchen0/keystroke-analyzer/issues/1)
 - P1 Draft PR：[#2](https://github.com/friskchen0/keystroke-analyzer/pull/2)，分支 `feat/p1-windows-input`
 - 流程文档 Issue：[#3](https://github.com/friskchen0/keystroke-analyzer/issues/3)
-- 流程文档 PR：待创建（创建后更新），分支 `docs/github-workflow`
+- 流程文档 PR：[#4](https://github.com/friskchen0/keystroke-analyzer/pull/4)，分支 `docs/github-workflow`
 
 ## 分支与当前状态
 
@@ -55,7 +55,7 @@
 - **P1 Windows 实机验收未完成（unrun）**：Raw Input 注册和消息循环、真实键盘扫描码/时钟、WTS 锁屏、电源休眠、设备拔插、tkinter 窗口、线程退出和注册失败显示均未运行。
 - P1 Issue #1 保持未完成；PR #2 保持 **Draft**，不得提前合并或关闭 Issue。
 - P1 PR 当前没有包含 `AGENTS.md`/`docs/STATUS.md`；流程文档 PR 合并后，P1 分支需要 rebase 到新的 `main`，并处理 README 等文档的合并冲突。该操作不改变 P1 行为。
-- 流程文档 PR 尚未创建/审查/合并（创建后在此更新编号）。
+- 流程文档 PR #4 待审查/合并；本分支尚未合并，合并前 `main` 没有 `AGENTS.md`/`docs/STATUS.md` 的已合并版本。
 - Windows 10、ATK RS6、游戏环境、PyInstaller/EXE 和性能测量未验证；无法验证的继续保持 `unrun`。
 - P2 存储/历史/导出、P3 完整界面、P4 打包、P5 更广实机验证尚未开始。
 
